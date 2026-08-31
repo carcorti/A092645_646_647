@@ -1,0 +1,899 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{computationalresult}{Computational Result}
+\newtheorem{observation}{Observation}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\Aone}{A_1}
+\newcommand{\Athree}{A_3}
+\newcommand{\AbsDiff}{E}
+\newcommand{\SignedDiff}{D}
+\newcommand{\li}{\operatorname{li}}
+
+\title{Maximal Four-Prime Runs Modulo 4:\\
+Boundary Conventions and a Computational Extension through \(n=13\)}
+\author{Carlo Corti\\
+Independent researcher\\
+\texttt{carlo.corti@outlook.com}}
+\date{August 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let the odd primes be labelled by their residues $1$ and $3$ modulo $4$.
+OEIS A092645 and A092646 count maximal runs of exactly four consecutive
+primes carrying, respectively, the labels $1$ and $3$; OEIS A092647 is the
+absolute difference of the two counts.  We give an exact six-letter word
+formulation and distinguish two boundary conventions already implicit in
+the OEIS programs: cutoff at the fourth prime of the run (the \emph{anchor})
+and cutoff at the following prime that certifies maximality (the
+\emph{closure}).  Under the anchor convention, a segmented exhaustive
+computation over $[10^{11},10^{13})$ extends both primary sequences beyond
+$n=11$ with the two new terms $n=12,13$, obtaining
+
+\[
+\begin{aligned}
+\mathrm{A092645}(12)&=538618333,&
+\mathrm{A092646}(12)&=538638118,\\
+\mathrm{A092645}(13)&=4993256372,&
+\mathrm{A092646}(13)&=4993304254.
+\end{aligned}
+\]
+
+Consequently, by exact subtraction rather than a third enumeration,
+$\mathrm{A092647}(12)=19785$ and
+$\mathrm{A092647}(13)=47882$.  The closure convention gives the same values
+through $n=12$ but instead gives $\mathrm{A092646}(13)=4993304253$ and
+$\mathrm{A092647}(13)=47881$; the unique discriminating boundary window is
+displayed explicitly.  Subject to the correctness of the ordered prime
+iterator, the combination of fixed half-open units, a four-prime left halo,
+a one-prime right closure, anchor ownership, durable manifests, and
+SHA-256-verified aggregation establishes complete coverage of the anchor
+interval.  An independent elementary sieve
+agrees through $n=8$, and a retained PARI/GP state-machine validator using a
+different prime backend reproduces one complete target-$13$ production unit.
+These checks are not a second complete campaign, and the certification
+boundary is stated explicitly.  Finally, the data are compared with the
+OEIS heuristic $10^n/(64n\log 10)$ and with conjectural symmetries for
+patterns of consecutive prime residues; no asymptotic conclusion is drawn
+from the finite signed differences.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.}
+Primary 11Y55; Secondary 11N13, 11A41.
+
+\medskip
+\noindent\textbf{Key words and phrases.}
+consecutive primes, residue classes, maximal prime runs, computational number
+theory, OEIS, segmented sieve, prime number race.
+
+\section{Introduction}
+
+Dirichlet proved that each reduced residue class modulo $4$ contains
+infinitely many primes \cite{Dirichlet}.  This global infinitude result does not make the
+successive residue labels independent.  Shiu proved that every fixed reduced
+residue class contains arbitrarily long strings of consecutive primes
+\cite{Shiu}, while Lemke Oliver and Soundararajan found systematic biases in
+short consecutive-prime patterns and proposed a quantitative model for them
+\cite{LOS}.  These questions are related to, but distinct from, the classical
+prime-number race comparing cumulative prime counts in different residue
+classes \cite{RubinsteinSarnak}.
+
+This article concerns one exact finite problem in that setting.  OEIS
+A092645 counts maximal runs of exactly four consecutive primes congruent to
+$1\pmod 4$, OEIS A092646 gives the analogous count for $3\pmod 4$, and
+OEIS A092647 is their absolute difference \cite{OEIS645,OEIS646,OEIS647}.
+The three entries were submitted by Enoch Haga in 2004.  Robert G. Wilson v
+contributed the joint sliding-window program in 2011; Charles R. Greathouse IV
+contributed a PARI program and the A092645 asymptotic conjecture that year;
+Michel Marcus supplied the A092647 values at $n=9,10$ and recorded the exact
+difference formula in 2014; and Chai Wah Wu supplied the $n=11$ extensions in 2018
+\cite{OEIS645,OEIS646,OEIS647}.
+The published OEIS tables available at the start of this work ended at
+$n=11$.  We compute the next two terms jointly, because a single ordered
+prime stream detects the complementary six-letter patterns and because the
+third sequence is algebraically determined by the first two.
+
+There are three main points beyond the numerical extension.  First, the OEIS
+cutoff is made precise by assigning an occurrence to the fourth prime of the
+run, not to its following closing prime.  Second, the segmented computation
+uses this anchor as an ownership key, which yields an elementary proof of
+gap-free, duplicate-free coverage.  Third, the evidence is separated into
+production computation, internal consistency checks, and genuinely
+independent validation.  This separation is important: a verified aggregate
+is strong evidence for exhaustive coverage, but it is not the same as a full
+second enumeration with unrelated software.
+
+The recent account of Lau emphasizes that even the infinitude of a single
+specified nonconstant residue pattern of consecutive primes remains outside
+current methods in substantial generality \cite{Lau}.  Accordingly, all
+asymptotic statements below are explicitly identified as heuristics or as
+consequences of published conjectures.
+The planned reproducibility package associated with this work is listed as
+\cite{CortiPackage}; its prepublication status is specified in the Data
+availability section.
+
+\section{Definitions and cutoff conventions}
+
+Let
+\[
+  3=q_1<q_2<q_3<\cdots
+\]
+be the odd primes, and let
+\[
+  \chi(q)=
+  \begin{cases}
+  +1,&q\equiv1\pmod4,\\
+  -1,&q\equiv3\pmod4.
+  \end{cases}
+\]
+The exceptional prime $2$ is omitted from this binary word.  This creates no
+initial-boundary occurrence: $q_1=3\equiv3\pmod4$, so no $1\pmod4$ run begins
+at $q_1$, while $q_2=5\equiv1\pmod4$, so the $3\pmod4$ run beginning at
+$q_1$ has length one.
+
+\begin{definition}[Anchor-cutoff word count]
+For a word $w=(w_0,\ldots,w_5)\in\{+1,-1\}^6$ and $x>0$, set
+\[
+ C_w(x)=\#\left\{j\in\mathbb Z_{\ge1}:
+   (\chi(q_j),\ldots,\chi(q_{j+5}))=w,
+   \ q_{j+4}<x
+ \right\}.
+\]
+The prime $q_{j+4}$ is called the \emph{anchor}.
+\end{definition}
+
+Define the complementary palindromic words
+\[
+ w_1=(-1,+1,+1,+1,+1,-1),\qquad
+ w_3=(+1,-1,-1,-1,-1,+1).
+\]
+We use the notation
+\[
+ \Aone(n)=C_{w_1}(10^n),\qquad
+ \Athree(n)=C_{w_3}(10^n),
+\]
+for the anchor-cutoff interpretations of A092645 and A092646, respectively,
+and
+\[
+ \SignedDiff(n)=\Athree(n)-\Aone(n),\qquad
+ \AbsDiff(n)=|\SignedDiff(n)|
+\]
+for the signed difference and A092647.
+
+\begin{proposition}[Exact maximal-run interpretation]\label{prop:maximal}
+An occurrence counted by $C_{w_1}(x)$ is precisely a maximal block of
+exactly four consecutive $1\pmod4$ primes whose fourth member is below
+$x$.  The analogous statement holds for $C_{w_3}(x)$.
+\end{proposition}
+
+\begin{proof}
+The initial-segment observation above excludes a run not delimited on the
+start of the odd-prime word.  The four middle symbols of $w_1$ are $+1$, and the symbols immediately
+before and after them are $-1$.  Thus the block has length exactly four and
+cannot be extended in either direction.  Conversely, every maximal block of
+four $+1$ symbols has exactly those two opposite boundary symbols and hence
+gives one occurrence of $w_1$.  The proof for $w_3$ is obtained by
+interchanging the signs.
+\end{proof}
+
+The anchor convention follows the literal operational meaning of ``four
+primes below $10^n$'': the closing prime is needed to certify maximality but is
+not itself one of the four primes.  The historical programs in the OEIS
+entries do not, however, implement a single boundary convention.  The PARI
+program scans through the first prime after $10^n$ and therefore implements
+the anchor cutoff, whereas the joint Mathematica sliding-window program tests
+a window only while its closing prime is below $10^n$ and therefore
+implements a closing-prime cutoff \cite{OEIS645,OEIS646}.
+
+To make this distinction explicit, define
+\[
+ C^{\mathrm{cl}}_w(x)=\#\left\{j\in\mathbb Z_{\ge1}:
+ (\chi(q_j),\ldots,\chi(q_{j+5}))=w,\ q_{j+5}<x\right\}.
+\]
+
+\begin{proposition}[Anchor versus closing cutoff]\label{prop:closing}
+For every six-letter word $w$ and every $x>0$,
+\[
+ 0\le C_w(x)-C^{\mathrm{cl}}_w(x)\le1.
+\]
+\end{proposition}
+
+\begin{proof}
+Every closing-cutoff occurrence is an anchor-cutoff occurrence because
+$q_{j+4}<q_{j+5}$.  A discrepancy requires
+$q_{j+4}<x\le q_{j+5}$, so the anchor must be the last odd prime below $x$.
+There is at most one such window.
+\end{proof}
+
+\begin{proposition}[Power-of-ten boundary audit]\label{prop:boundaryaudit}
+For $w\in\{w_1,w_3\}$ and $1\le n\le12$, the anchor and closing cutoffs
+coincide at $x=10^n$.  At $n=13$ they still coincide for $w_1$, whereas
+\[
+ C_{w_3}(10^{13})-C^{\mathrm{cl}}_{w_3}(10^{13})=1.
+\]
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:closing}, a discrepancy at each cutoff can involve
+only the uniquely determined window whose anchor is the largest odd prime
+below that cutoff.  The audit therefore inspects one boundary context for each
+of the thirteen values $10^n$, with no six-prime context yet available for
+$n=1$.  It finds a matching window with its anchor below and closure above the
+cutoff only at $n=13$:
+\[
+\begin{aligned}
+(q_j,q_{j+1},q_{j+2})
+ &= (9999999999733,9999999999763,9999999999799),\\
+(q_{j+3},q_{j+4},q_{j+5})
+ &= (9999999999863,\mathbf{9999999999971},10000000000037),\\
+(\chi(q_j),\ldots,\chi(q_{j+5}))
+ &= (+1,-1,-1,-1,\mathbf{-1},+1).
+\end{aligned}
+\]
+The bold prime is the anchor and the last prime is the closure.  During the
+preparation of this manuscript, the complete boundary audit was performed
+with both primesieve 12.0 and PARI/GP 2.15.4; both gave the same lists.
+Proposition~\ref{prop:closing} then proves the claim.
+\end{proof}
+
+This paper adopts the anchor convention because it matches the stated
+requirement that the four run members lie below the cutoff and the PARI
+reference program.  The alternative closing-cutoff value is nevertheless
+reported wherever it differs, so that the OEIS editors can resolve the
+historical program ambiguity explicitly.
+
+For comparison with the standard pattern count, let
+\[
+ S_w(x)=\#\{j\in\mathbb Z_{\ge1}:
+ (\chi(q_j),\ldots,\chi(q_{j+5}))=w,\ q_j<x\}.
+\]
+
+\begin{proposition}[Bounded cutoff discrepancy]\label{prop:cutoff}
+For every six-letter word $w$ and every $x>0$,
+\[
+ 0\le S_w(x)-C_w(x)\le4.
+\]
+\end{proposition}
+
+\begin{proof}
+For $x\le3$ both counts vanish, so suppose $x>3$.
+Since $q_j<q_{j+4}$, every anchor-cutoff occurrence is also a first-prime
+cutoff occurrence.  An occurrence counted by $S_w(x)$ but not by $C_w(x)$
+must satisfy $q_j<x\le q_{j+4}$.  If $q_t$ is the last odd prime below
+$x$, then $j\le t$ and $q_{j+4}\ge x>q_t$ imply $j+4\ge t+1$.
+Thus the valid positive starting indices belong to
+\(\{t-3,t-2,t-1,t\}\), a set of at most four indices.
+\end{proof}
+
+Thus any asymptotic formula or error estimate for $S_w(x)$ transfers to
+$C_w(x)$ with only an $O(1)$ boundary change.  This is only an asymptotic
+comparison: a bounded discrepancy can still change an exact OEIS term, as
+Proposition~\ref{prop:boundaryaudit} demonstrates for the operationally
+relevant closing cutoff.  The observation proves no asymptotic formula.
+
+\section{Heuristic context and symmetry}
+
+If successive labels were independent fair signs, a specified six-letter
+word would have probability $2^{-6}$.  Combining this model with the prime
+number theorem \cite{Davenport} suggests
+\[
+ C_w(x)\approx\frac{\li(x)}{64}
+ \sim\frac{x}{64\log x}.
+\]
+Here $\li$ is the usual logarithmic integral, with the Cauchy principal value
+at its singularity $x=1$, and $\log$ denotes the natural logarithm.
+At $x=10^n$, this becomes
+\begin{equation}\label{eq:oeisheuristic}
+ H(n)=\frac{10^n}{64n\log 10}.
+\end{equation}
+Thus $H(n)$ is the simpler asymptotic form of the independence heuristic for
+both word counts.  The asymptotic $\Aone(n)\sim H(n)$ appears as a conjecture in A092645,
+attributed there to Charles R. Greathouse IV \cite{OEIS645}.  The same leading
+term for $\Athree(n)$ is the natural symmetric counterpart, but it is not
+listed as a separate conjecture in the A092646 snapshot and is not asserted
+here as a theorem.
+
+The independence model misses lower-order structure.  Lemke Oliver and
+Soundararajan's conjectural expansion for consecutive residue patterns
+predicts biases that depend on the whole word and is not captured by a
+first-order Markov model \cite{LOS}.  In the present sign encoding, define
+complement-reversal by
+\[
+ (\mathcal R w)_k=-w_{5-k}\qquad(0\le k\le5).
+\]
+This corresponds to reversing the residue word and replacing $a$ by $4-a$
+modulo $4$.  Because $w_1$ is palindromic, this operation sends
+$w_1$ to $w_3$.  Their proposed symmetry is therefore consistent with
+equal leading terms and a difference much smaller than either count.  By
+Proposition~\ref{prop:cutoff}, changing from their first-prime cutoff to the
+present anchor cutoff cannot alter that interpretation at an asymptotic
+scale.
+
+This pattern symmetry should not be confused with a theorem about the sign of
+$\SignedDiff(n)$.  Nor does Dirichlet's theorem, Shiu's theorem, or the
+conditional limiting-distribution theory of Rubinstein and Sarnak determine
+the finite values in this paper \cite{Dirichlet,Shiu,RubinsteinSarnak}.
+
+\section{Exhaustive computation}
+
+\subsection{Joint scanning kernel}
+
+The production program is a C17 implementation using the ordered C iterator
+of primesieve 12.0, which enumerates primes by a segmented sieve of
+Eratosthenes \cite{primesieve}.  No probabilistic primality test or
+fixed-witness test occurs in the production path.  No formal verification of
+the primesieve implementation was performed; correctness of its ordered prime
+stream is an explicit software premise of Proposition~\ref{prop:coverage}.
+The kernel scans each odd prime once within a unit, retains a six-prime
+sliding window, and tests the two words $w_1$ and $w_3$ jointly.  A092647 has
+no matcher: it is computed only after both primary totals have been validated.
+
+The new domain is split into fixed half-open units of width
+\[
+ W=10^{10}
+\]
+For target $n$, the increment is evaluated over
+$[10^{n-1},10^n)$.  This gives 90 units for $n=12$ and 900 units for
+$n=13$.  We write
+\[
+ \Delta\Aone(n)=\Aone(n)-\Aone(n-1),\qquad
+ \Delta\Athree(n)=\Athree(n)-\Athree(n-1).
+\]
+A \emph{production unit} is one core interval of width $W$ together with its
+halo and closure processing.  Units are grouped in blocks of 90 for durable
+execution and were processed with 16 OpenMP threads.
+
+For a core unit $I=[L,R)$ with $L>11$ (so that at least four odd primes lie
+below $L$, since $q_4=11$), the program locates the fourth prime
+strictly below $L$ using the primesieve predecessor API, initializes a private
+iterator there, and scans through the first prime at or above $R$.  This is
+the four-prime left halo and one-prime right closure.  A matching window is
+charged to the unit if and only if its anchor $q_{j+4}$ lies in $I$.  Thus the
+per-unit diagnostic called an \emph{owned candidate-anchor count} is simply
+the number of prime positions in $I$; matched anchors are the much smaller
+pattern increments.
+
+\begin{proposition}[Unit ownership and coverage]\label{prop:coverage}
+Assume that the prime iterator returns all primes in increasing order.  For a
+partition of $[L_0,R_m)$ into adjacent half-open units
+\(I_u=[L_u,R_u)\), the halo-and-closure algorithm counts every occurrence
+whose anchor lies in $[L_0,R_m)$ exactly once.
+\end{proposition}
+
+\begin{proof}
+Every anchor in the target interval belongs to exactly one half-open core
+unit.  Its four predecessor primes are available from that unit's left halo,
+and its following prime is available because scanning continues through the
+first prime at or beyond the right boundary.  Therefore its complete
+six-prime window is tested.  The ownership predicate accepts it in its unique
+core unit and rejects it in every other unit, proving both completeness and
+absence of duplication.  The closure prime at or above the right endpoint
+cannot itself be charged to the current unit because it fails the anchor
+ownership predicate.
+\end{proof}
+
+Each unit is finite, and the iterator is advanced monotonically until the
+right closure has been obtained, so unit termination follows from the
+finiteness of the bounded prime interval.  Campaign termination then follows
+from the finite number of units.
+
+\subsection{Persistent evidence and aggregation}
+
+During a group, each worker owns a private primesieve iterator, six-prime
+window, counters, and result record.  A completed result enters an OpenMP
+critical section before the shared manifest is updated; no manifest write
+occurs in the scanning loop.  The durable manifest and its companion SHA-256
+checksum are refreshed
+after every completed unit, providing a restart checkpoint without storing
+the prime stream.  Each completed group records its exact unit range, per-unit status, two
+increments, boundary diagnostics, compiler and backend metadata, and elapsed
+telemetry in a tab-separated manifest.  Publication uses a temporary file,
+flush and file-system synchronization, atomic rename, and directory
+synchronization.  Companion SHA-256 files protect the frozen manifests.
+Aggregation is fail-closed: it requires the expected
+schema and target, complete contiguous unit identifiers and endpoints,
+successful unit status, consistent program identity and backend, and valid
+checksums.  Only after those checks does it sum the two increments and add the
+previous cumulative baselines.
+
+The target-$13$ computation additionally requires the verified target-$12$
+aggregate as its baseline.  The retained copy of that aggregate is
+byte-for-byte identical to the target-$12$ campaign artifact.  The program's
+read-only \texttt{status} command reports progress without changing the
+campaign, while \texttt{verify} repeats the complete coverage, checksum, and
+arithmetic checks and prints the reconstructed totals.
+
+The production source and build recipe were frozen before the campaigns.
+The full self-test reproduced both OEIS sequences exactly through $n=11$.
+On $[10^6,10^7)$, monolithic and 17-partition fixtures agreed at 1, 2, 4, 8,
+and 16 threads; on $[10^{11},2.6\mathbin{\cdot}10^{11})$, a 16-partition
+production-scale benchmark gave identical increments at 1, 8, and 16 threads.
+Further validation included malformed-artifact rejection, resume tests,
+compiler-warning gates with GCC and Clang, address and undefined behavior
+sanitizers, scan-build 18, clang-tidy 18.1.3, and cppcheck 2.13.0.  On the target host,
+ThreadSanitizer terminated before \texttt{main} with an ``unexpected memory
+mapping'' runtime error and therefore supplied no target-host race verdict.
+A compatible-host ThreadSanitizer execution on the byte-identical source
+found no report on the durable production-smoke path; reports in the separate partition helper were
+reproduced by a trivially race-free control and traced to unannotated GNU
+\texttt{libgomp} fork/join edges.  This evidence is useful but is not a
+target-binary identity gate.  The private-state and serialized-commit design
+was also reviewed directly before the final production identity was promoted.
+
+\section{Independent cross-checks and certification boundary}
+\label{sec:certification}
+
+Three cross-checks change at least one material axis relative to replaying the
+production program.  The Python and PARI/GP programs are retained, rerunnable
+validators intended for the reproducibility package; the NumPy result is an
+unarchived historical cross-check and is not acceptance-critical.
+
+\begin{enumerate}
+\item A compact Python implementation uses an elementary bytearray sieve of
+Eratosthenes and directly reconstructs the residue word.  It reproduces both
+OEIS sequences for every $1\le n\le8$.  This changes language and sieve
+implementation, but its range is limited to known terms.
+
+\item During an external LLM-based code-review round, one reviewer implemented
+a vectorized segmented sieve and a
+run-length matcher rather than the production six-window matcher.  It
+reproduced all known values through $n=8$ and, on the complete production
+unit
+\[
+ [10^{11},1.1\mathbin{\cdot}10^{11})
+\]
+obtained the increments $5617996$ and $5618283$, exactly matching the
+frozen unit manifest.  The distinct run-length formulation reduces the risk
+of a shared matching error, although both computations ultimately rely on
+standard segmented-sieve ideas.  The ad hoc reviewer script was not retained
+as a package artifact, so this is historical supplemental evidence rather
+than a publicly rerunnable validator or an acceptance-critical check.
+
+\item A retained PARI/GP 2.15.4 validator uses \texttt{precprime} and
+\texttt{nextprime} instead of libprimesieve and a maximal-run state machine
+instead of the production six-prime window \cite{PARIGP}.  It partitions the
+first target-$13$ production unit into 20 validation blocks of width
+$5\mathbin{\cdot}10^8$, independently supplies four predecessor primes and a
+right closure to each block, and obtains
+\[
+ [10^{12},1.01\mathbin{\cdot}10^{12}):
+ \quad (\Delta\Aone,\Delta\Athree)=(5204163,5204101).
+\]
+At the magnitudes used here, which are below $2^{64}$, the PARI/GP manual
+guarantees that the values returned by these prime-search functions are
+prime \cite{PARIGP}.  The result exactly matches the frozen production row.
+It also reproduces the production diagnostics: 361840208 owned candidate
+anchor positions, 361840213 primes including
+halo and closure, the fourth predecessor 999999999937, and the closure prime
+1010000000011.  A smaller $10^8$ pilot was first reproduced with a
+primesieve textual stream and a mawk state machine, and partitioning that
+pilot into two halves preserved both counts and the anchor cardinality.  The
+canonical PARI run took 671.48 seconds of wall time and 671.43 seconds of CPU
+time, with peak RSS 7684 KiB.
+\end{enumerate}
+
+No independent program re-enumerated all of $[10^{11},10^{13})$.  The
+exhaustive claim for those ranges therefore rests on the
+reviewed production kernel, Proposition~\ref{prop:coverage}, complete
+manifests, and independent parsing and arithmetic verification of the frozen
+artifacts.  The independent implementations test the mathematical predicate
+and one full production unit in each new target interval, but they cover only
+1 of 90 target-$12$ units and 1 of 900 target-$13$ units.  They therefore do
+not constitute a second complete campaign or independently certify either
+aggregate.  This is the certification boundary adopted throughout the paper.
+
+The official run protocol used Linux Mint 22.3 on an AMD Ryzen 9 7940HS
+system with 64~GB DDR5 installed RAM, GCC 13.3.0, primesieve 12.0, and 16
+OpenMP threads.  The C17 build used \texttt{-O3 -flto -funroll-loops
+-fomit-frame-pointer -march=znver4 -mtune=znver4}, together with the warning
+matrix, \texttt{-fopenmp}, and \texttt{-pthread} recorded in the build recipe.
+Summing the per-unit elapsed fields gives 438.15 seconds for the 90 target-12
+rows and 4801.22 seconds for the 900 target-13 rows.  Units ran concurrently,
+so these sums are workload telemetry rather than whole-campaign wall times.
+No authoritative whole-campaign wall-clock or peak-RSS record was preserved,
+and no such performance claim is made.
+
+\section{Results}
+
+The historical values through $n=11$ are those in the OEIS snapshots.  The
+two new increments and totals are shown in Table~\ref{tab:campaigns}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Exhaustive anchor-cutoff campaign results.  The columns
+\(\Delta\Aone\) and \(\Delta\Athree\) count anchors only in the displayed
+half-open interval.}
+\label{tab:campaigns}
+\begin{tabular}{@{}cclrrrrr@{}}
+\toprule
+\(n\) & Units & Interval & \(\Delta\Aone\) & \(\Delta\Athree\) &
+\(\Aone(n)\) & \(\Athree(n)\) & \(\AbsDiff(n)\)\\
+\midrule
+12 & 90  & \([10^{11},10^{12})\) & 480169544 & 480191624 &
+538618333 & 538638118 & 19785\\
+13 & 900 & \([10^{12},10^{13})\) & 4454638039 & 4454666136 &
+4993256372 & 4993304254 & 47882\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the manuscript audit, the non-mutating verification commands returned
+\begin{verbatim}
+VERIFIED n=12 delta645=480169544 delta646=480191624
+ total645=538618333 total646=538638118 difference=19785
+VERIFIED n=13 delta645=4454638039 delta646=4454666136
+ total645=4993256372 total646=4993304254 difference=47882
+\end{verbatim}
+All campaign checksum files passed their companion checks, all 90 target-12
+units and all 900 target-13 units were present with contiguous endpoints, and
+the three b-files passed a row-by-row arithmetic audit.
+
+\begin{computationalresult}\label{res:terms}
+Subject to the certification boundary stated in
+Section~\ref{sec:certification}, the complete anchor-cutoff values through
+$n=13$ are those in Table~\ref{tab:terms}.  In particular, the four values
+for A092645 and A092646 at $n=12,13$ are new extensions beyond the historical
+OEIS tables under this convention, and the two A092647 values follow by exact
+arithmetic.
+\end{computationalresult}
+
+\begin{table}[htbp]
+\centering
+\caption{Anchor-cutoff cumulative values and signed difference.  Rows
+$n=12,13$ are the new extension.}
+\label{tab:terms}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+\(n\) & \(\Aone(n)\) & \(\Athree(n)\) &
+\(\SignedDiff(n)=\Athree(n)-\Aone(n)\) & \(\AbsDiff(n)\)\\
+\midrule
+1  & 0          & 0          & 0      & 0\\
+2  & 0          & 0          & 0      & 0\\
+3  & 2          & 1          & -1     & 1\\
+4  & 10         & 15         & 5      & 5\\
+5  & 124        & 111        & -13    & 13\\
+6  & 1047       & 1013       & -34    & 34\\
+7  & 8756       & 8963       & 207    & 207\\
+8  & 78845      & 78496      & -349   & 349\\
+9  & 703152     & 703783     & 631    & 631\\
+10 & 6387276    & 6388533    & 1257   & 1257\\
+11 & 58448789   & 58446494   & -2295  & 2295\\
+\textbf{12} & \textbf{538618333} & \textbf{538638118} &
+\textbf{19785} & \textbf{19785}\\
+\textbf{13} & \textbf{4993256372} & \textbf{4993304254} &
+\textbf{47882} & \textbf{47882}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{remark}[Closing-cutoff alternative]
+If the closing prime rather than the fourth run member must lie below
+$10^n$, Table~\ref{tab:terms} is unchanged through $n=12$, and A092645 is
+also unchanged at $n=13$.  The boundary occurrence in
+Proposition~\ref{prop:boundaryaudit} is then excluded, giving
+\[
+ \mathrm{A092646}(13)=4993304253\qquad
+ \mathrm{A092647}(13)=47881
+\]
+Any OEIS submission based on these computations should flag the historical
+program ambiguity and state which convention the editors adopt.
+\end{remark}
+
+\begin{proof}[Verification of the derived A092647 terms]
+For $n=12$,
+\[
+ 538638118-538618333=19785
+\]
+For $n=13$,
+\[
+ 4993304254-4993256372=47882
+\]
+Both differences are positive, so taking the absolute value changes neither
+number.  These are algebraic consequences of the two primary counts; no
+third search was performed.
+\end{proof}
+
+An OEIS b-file is the plain-text index--value file associated with a sequence
+entry.  The complete anchor-cutoff b-files consequently contain 13 data rows,
+one per index.  If the OEIS editors adopt
+the closing cutoff, only the final rows of the A092646 and A092647 b-files
+must change, to 4993304253 and 47881, respectively.  The historical files
+through $n=11$ remain separately preserved, so the provenance boundary
+between published and newly computed terms is explicit.
+
+\section{Finite-pattern observations}
+
+\subsection{The signed difference}
+
+Under the anchor convention, the signed sequence from $n=3$ through $n=13$ is
+\[
+ -1,\ 5,\ -13,\ -34,\ 207,\ -349,\ 631,\ 1257,\ -2295,\
+ 19785,\ 47882.
+\]
+It changes sign seven times between consecutive nonzero entries.  The two new
+interval increments satisfy
+\[
+ \Delta\Athree-\Delta\Aone=
+ \begin{cases}
+ 22080,&[10^{11},10^{12})\\
+ 28097,&[10^{12},10^{13})
+ \end{cases}
+\]
+which explains the transitions
+\(-2295\mapsto19785\mapsto47882\).  These identities are exact bookkeeping,
+whereas the observed sign changes are finite experimental facts.  They do not
+support a persistent sign bias, eventual positivity, or infinitely many sign
+changes.
+
+\subsection{Comparison with the leading heuristic}
+
+Table~\ref{tab:heuristic} compares the exact counts with the OEIS form
+$H(n)$ in Equation~\eqref{eq:oeisheuristic}, rather than with the sharper
+independence-model quantity $\li(10^n)/64$.  At $n=13$, the corresponding
+$\li$-based ratios are $0.923433$ and $0.923442$, respectively.  Both displayed ratios increase over the
+displayed range, and the two ratios are already extremely close to one
+another.  The table is compatible with a common leading term, but six points
+cannot validate an asymptotic expansion or its error term.
+
+\begin{table}[htbp]
+\centering
+\caption{Anchor-cutoff comparison with $H(n)=10^n/(64n\log 10)$.}
+\label{tab:heuristic}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+\(n\) & \(H(n)\) & \(\Aone(n)/H(n)\) & \(\Athree(n)/H(n)\)\\
+\midrule
+8  & 84823.141       & 0.929522 & 0.925408\\
+9  & 753983.476      & 0.932583 & 0.933420\\
+10 & 6785851.280     & 0.941264 & 0.941449\\
+11 & 61689557.089    & 0.947467 & 0.947429\\
+12 & 565487606.645   & 0.952485 & 0.952520\\
+13 & 5219885599.799  & 0.956583 & 0.956593\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complement-reversal relation between $w_1$ and $w_3$, together with
+the conjectural framework of Lemke Oliver and Soundararajan, gives a
+literature-based reason to study a smaller-order difference
+\(\SignedDiff(n)\) \cite{LOS}.  The present values are compatible with such a
+picture, but they do not distinguish among possible normalizations.  In
+particular, we make no new quantitative conjecture for
+\(\SignedDiff(n)\) or \(\AbsDiff(n)\).
+
+\section{Limitations and open questions}
+
+The principal limitations are as follows.
+
+\begin{itemize}
+\item The historical OEIS programs embody two cutoff conventions.  They
+coincide through $n=12$ but differ by one A092646 occurrence at $n=13$.
+This paper reports both values and adopts the anchor cutoff; the definitive
+entry convention remains a matter for explicit OEIS editorial resolution.
+
+\item The computations are exhaustive for the stated finite intervals, but
+their production-scale evidence comes from one reviewed kernel.  Independent
+validation covers all terms only through $n=8$ and one full unit of the
+target-$12$ campaign plus one full unit of the target-$13$ campaign, not
+either complete new campaign.
+
+\item Manifest verification establishes artifact integrity, interval
+coverage, and arithmetic consistency.  It cannot by itself detect a common
+mathematical defect shared by the production program and all checks.  The
+historical NumPy cross-check and retained PARI run-length validator reduce
+that risk; the PARI check also removes the production sieve as a shared
+backend for its target-$13$ unit, but neither check eliminates the possibility
+of a defect outside its sampled range.
+
+\item Per-unit elapsed telemetry was retained and is reported as an aggregate
+workload measure.  Whole-campaign wall time and peak resident memory were not
+retained as authoritative measurements, so performance comparisons are
+intentionally excluded.
+
+\item The finite data do not prove the OEIS asymptotic, an eventual sign, or
+an infinite sign-change law.  Current theory does not prove that either
+specific nonconstant six-letter word occurs infinitely often
+\cite{Lau}.
+\end{itemize}
+
+Natural open problems are to derive a rigorous asymptotic for these two
+anchor-cutoff counts; to make the complement-reversal error term effective
+for the modulus-$4$ words at issue; to determine an appropriate scale and
+limiting behavior, if any, for $\SignedDiff(n)$; and to compare the same
+phenomena across the adjacent OEIS families for maximal run lengths three,
+five, and higher \cite{OEIS645,OEIS646,OEIS647}.
+
+\section{Conclusion}
+
+Writing maximal four-prime runs as the two six-letter words $w_1$ and
+$w_3$ makes maximality exact and exposes a historical cutoff ambiguity.
+Anchor ownership over fixed half-open units gives a simple correctness
+argument for the joint segmentation.  The frozen campaigns
+cover every unit of $[10^{11},10^{12})$ and
+\([10^{12},10^{13})\), yielding the new primary terms
+\[
+ (538618333,538638118)\quad\text{and}\quad
+ (4993256372,4993304254)
+\]
+Exact subtraction gives A092647 values $19785$ and $47882$ under the anchor
+convention.  Requiring the closing prime below the cutoff instead changes the
+last pair to $\mathrm{A092646}(13)=4993304253$ and
+$\mathrm{A092647}(13)=47881$.  The unique
+boundary window responsible for this discrepancy has been independently
+audited, and the choice should be made explicit in the OEIS entries.  The
+target-$13$ unit agreement with an independent PARI backend strengthens the
+new-range evidence without being mistaken for a second complete campaign.
+The observed near equality agrees qualitatively with the symmetric leading
+heuristic, but the signed data remain irregular and support no stronger
+asymptotic claim.
+
+\section*{Data availability}
+
+A synchronized reproducibility package is planned for the project repository
+and Zenodo archive listed in the References.  The intended archive contains
+the canonical C17 source and build recipe, the three complete OEIS b-files,
+the independent Python and PARI/GP validators, their validation record, and
+the target-$12$ and target-$13$ group manifests, aggregates, and companion
+checksum files.  At the time of this v3 manuscript these materials exist in
+the author's local project workspace but have not yet been published; no
+claim of current public accessibility is made.  The Zenodo identifier in the
+project reference is deliberately a placeholder and must be replaced after
+GitHub--Zenodo synchronization.  The author will then replace the exact draft
+sentinel \texttt{10.5281/zenodo.xxxxxxxx} with the assigned official locator.
+No software or data were uploaded as part of preparing this manuscript.
+
+\section*{AI use disclosure}
+
+Large language models were used as research and drafting assistants during
+the A092645--A092647 workflow, including OpenAI Codex and external LLM-based
+review systems from the ChatGPT, Claude, DeepSeek, Gemini, Grok, Kimi, Qwen,
+MiniMax and Z families.  They are named at family level where exact
+model-version metadata were not consistently available in the local review
+artifacts.  The eleven-review manuscript round also included outputs labelled
+Meta AI and Lumo.  These systems assisted with planning, evidence
+reconciliation, literature triage, validation design, code and manuscript
+review, and drafting.
+
+\noindent\textbf{Mathematical analysis.}
+LLMs helped compare the two six-letter residue words, formulate the cutoff
+lemma, and identify relevant conjectural symmetry.  Definitions, historical
+terms, contributor attributions, and the A092647 identity were checked against
+the three OEIS snapshots; proofs and numerical tables were then rechecked
+directly from the frozen artifacts and primary literature.
+
+\noindent\textbf{Algorithm and code.}
+The model families named above contributed adversarial reviews of the C17
+kernel, build gates, ownership rule, halo, persistence, and validation plan.
+Final numerical claims rely on the canonical campaign manifests, checksum and
+coverage verification, known-term replay, and the retained independent Python
+and PARI/GP validators.  LLM responses did not supply any accepted sequence
+term or campaign result: every value in Tables~\ref{tab:campaigns} and
+\ref{tab:terms} was produced by the frozen C17 campaign and its verified
+manifest aggregation.  The single LLM-provenance numerical item in the paper is the
+supplemental NumPy unit check in Section~\ref{sec:certification}, item 2.  It
+was produced by a reviewer-written script during a Claude-family LLM code
+review, is explicitly non-acceptance-critical, and was not archived.  The
+claims do not rely on that check or on conversational assertions.
+
+\noindent\textbf{Manuscript.}
+Codex assisted with drafting, internal hardening, and integration of the
+review reports into the numbered manuscript versions.  The author retained
+editorial control over the revisions and will approve the submitted text.
+Citations were checked
+against primary or official sources where accessible; the Shiu theorem is
+used only at the level stated by the primary journal abstract and independently
+summarized in \cite{LOS}.  The author made the final decisions and accepts full
+scientific responsibility for the definitions, mathematical statements,
+algorithm, implementation, numerical results, validation boundaries, and
+conclusions.
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{Dirichlet}
+P. G. Lejeune Dirichlet,
+\emph{There are infinitely many prime numbers in all arithmetic progressions
+with first term and difference coprime},
+English translation by R. Stephan of the original paper in
+\emph{Abhandlungen der K\"oniglich Preussischen Akademie der Wissenschaften
+von 1837}, 45--81; arXiv:0808.1408v2 (2008),
+\url{https://arxiv.org/abs/0808.1408}.
+
+\bibitem{Lau}
+Cheuk Fung Lau,
+\emph{Residue class patterns of consecutive primes},
+arXiv:2409.12819v2, revised July 13, 2026,
+\url{https://arxiv.org/abs/2409.12819}.
+
+\bibitem{LOS}
+R. J. Lemke Oliver and K. Soundararajan,
+\emph{Unexpected biases in the distribution of consecutive primes},
+Proc. Natl. Acad. Sci. USA \textbf{113} (2016), E4446--E4454,
+\url{https://doi.org/10.1073/pnas.1605366113}.
+
+\bibitem{Davenport}
+H. Davenport,
+\emph{Multiplicative Number Theory}, second edition, revised by H. L.
+Montgomery, Graduate Texts in Mathematics 74, Springer, New York (1980),
+\url{https://doi.org/10.1007/978-1-4757-5927-3}.
+
+\bibitem{OEIS645}
+OEIS Foundation Inc.,
+\emph{The On-Line Encyclopedia of Integer Sequences, A092645: Number of
+consecutive prime runs of just 4 primes congruent to 1 mod 4 below
+\(10^n\)},
+submitted by Enoch Haga, March 2, 2004,
+\url{https://oeis.org/A092645}, accessed July 31, 2026.
+
+\bibitem{OEIS646}
+OEIS Foundation Inc.,
+\emph{The On-Line Encyclopedia of Integer Sequences, A092646: Number of
+consecutive prime runs of just 4 primes congruent to 3 mod 4 below
+\(10^n\)},
+submitted by Enoch Haga, March 2, 2004,
+\url{https://oeis.org/A092646}, accessed July 31, 2026.
+
+\bibitem{OEIS647}
+OEIS Foundation Inc.,
+\emph{The On-Line Encyclopedia of Integer Sequences, A092647: Absolute value
+of difference between counts of uninterrupted runs of 4 primes in A092645 and
+A092646},
+submitted by Enoch Haga, March 2, 2004,
+\url{https://oeis.org/A092647}, accessed July 31, 2026.
+
+\bibitem{PARIGP}
+The PARI Group,
+\emph{User's Guide to PARI/GP, version 2.15.4},
+Institut de Math\'ematiques de Bordeaux (2023),
+\url{https://pari.math.u-bordeaux.fr/pub/pari/manuals/2.15.4/users.pdf}.
+
+\bibitem{RubinsteinSarnak}
+M. Rubinstein and P. Sarnak,
+\emph{Chebyshev's bias},
+Experiment. Math. \textbf{3} (1994), 173--197,
+\url{https://doi.org/10.1080/10586458.1994.10504289}.
+
+\bibitem{Shiu}
+D. K. L. Shiu,
+\emph{Strings of congruent primes},
+J. London Math. Soc. (2) \textbf{61} (2000), 359--373,
+\url{https://doi.org/10.1112/S0024610799007863}.
+
+\bibitem{CortiPackage}
+C. Corti,
+\emph{A092645--A092647: maximal four-prime runs modulo 4},
+GitHub repository and Zenodo archive (2026),
+\url{https://github.com/carcorti/A092645-A092647},
+\url{https://doi.org/10.5281/zenodo.xxxxxxxx}.
+The DOI is a prepublication placeholder to be replaced after
+GitHub--Zenodo synchronization.
+
+\bibitem{primesieve}
+K. Walisch,
+\emph{primesieve: a fast C/C++ prime number generator},
+official software repository and documentation,
+\url{https://github.com/kimwalisch/primesieve}, accessed July 31, 2026;
+version 12.0 used for the computations.
+
+\end{thebibliography}
+
+\end{document}

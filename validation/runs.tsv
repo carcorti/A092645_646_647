@@ -1,0 +1,12 @@
+# target_n	group_id	unit_first	unit_count	rows	unit_elapsed_s	wall_s	cpu_s	peak_rss_kib	manifest	sha256
+12	0	0	90	90	438.151986168	unknown	unknown	unknown	results/n12/n12_g00.tsv	11b5413b94a21eb51ba594372de88ef2b0820fb55a44dce329c4eafd1f53e8b6
+13	0	0	90	90	456.578787848	unknown	unknown	unknown	results/n13/n13_g00.tsv	882cc163a7e3ff061e41694a49bd7751fc54075881a6016d11a84d34d8c21c13
+13	1	90	90	90	463.832907571	unknown	unknown	unknown	results/n13/n13_g01.tsv	61e5314f710cc38abb7122a6103d7ea944dded8efb95c7218480e00db3d5801e
+13	2	180	90	90	467.656516604	unknown	unknown	unknown	results/n13/n13_g02.tsv	9f4a39c8ace904b1571906547dba6ad2de46643448b05b01bc2c473d9e6dc9f1
+13	3	270	90	90	479.546529327	unknown	unknown	unknown	results/n13/n13_g03.tsv	bc4dc252b8a60100894b19b7b9f9700e39ab2ba3ad2952366d9d8907badd839e
+13	4	360	90	90	480.988827531	unknown	unknown	unknown	results/n13/n13_g04.tsv	a419818af807274714a11ebf499bfced540ff5d588b48da50704b0c1f6b9c84b
+13	5	450	90	90	483.943873926	unknown	unknown	unknown	results/n13/n13_g05.tsv	5bc20d3d821af13c841f0bfb4516b38c99aa5dcd710e36cfeec88a629aa2a3d1
+13	6	540	90	90	486.693700014	unknown	unknown	unknown	results/n13/n13_g06.tsv	39a348e462b90ba34f103d16224c3916a3bba61ac63317eea3a8119b0ca0fd6b
+13	7	630	90	90	490.400083132	unknown	unknown	unknown	results/n13/n13_g07.tsv	c786a06e358bfccbe14933f789482b00a7a1c17c411998d2ebc509355303f2b3
+13	8	720	90	90	494.775216372	unknown	unknown	unknown	results/n13/n13_g08.tsv	bd3c55bd79e31862d8d2d92f0b8bf0a77ceef90279f72acd12c7bad54286b3f7
+13	9	810	90	90	496.804258851	unknown	unknown	unknown	results/n13/n13_g09.tsv	b195a79ea727db8704f32d7a12241d7714103cd8e769867928de7f208747f555

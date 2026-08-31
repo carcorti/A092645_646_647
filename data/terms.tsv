@@ -1,0 +1,17 @@
+# Complete anchor-cutoff terms for OEIS A092645, A092646, and A092647.
+# A092647 is certified by exact subtraction: abs(A092646 - A092645).
+# n	A092645	A092646	A092647	source	certification
+1	0	0	0	OEIS-prefix	known
+2	0	0	0	OEIS-prefix	known
+3	2	1	1	OEIS-prefix	known
+4	10	15	5	OEIS-prefix	known
+5	124	111	13	OEIS-prefix	known
+6	1047	1013	34	OEIS-prefix	known
+7	8756	8963	207	OEIS-prefix	known
+8	78845	78496	349	OEIS-prefix	known
+9	703152	703783	631	OEIS-prefix	known
+10	6387276	6388533	1257	OEIS-prefix	known
+11	58448789	58446494	2295	OEIS-prefix	known
+12	538618333	538638118	19785	n12-aggregate	validated
+13	4993256372	4993304254	47882	n13-aggregate	validated
+

@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this code, data, or the computed extensions, please cite the archived release and accompanying article."
+title: "A092645-A092647: maximal four-prime runs modulo 4"
+type: software
+authors:
+  - family-names: Corti
+    given-names: Carlo
+    email: carlo.corti@outlook.com
+version: "v1.0"
+date-released: 2026-08-31
+abstract: >-
+  Reproducibility package for an exhaustive C17 computation of maximal runs
+  of exactly four consecutive primes in the residue classes 1 and 3 modulo 4.
+  It extends OEIS A092645 and A092646 through n = 13 and derives A092647 by
+  exact subtraction. The package includes frozen campaign manifests,
+  checksums, complete b-files, independent Python and PARI/GP validators, and
+  the provisional manuscript source.
+repository-code: "https://github.com/carcorti/A092645-A092647"
+doi: "10.5281/zenodo.xxxxxxxx"
+url: "https://doi.org/10.5281/zenodo.xxxxxxxx"
+license: MIT
+keywords:
+  - OEIS
+  - A092645
+  - A092646
+  - A092647
+  - computational-number-theory
+  - consecutive-primes
+  - residue-classes
+  - C17
+  - primesieve
+  - PARI-GP
+preferred-citation:
+  type: article
+  title: >-
+    Maximal Four-Prime Runs Modulo 4: Boundary Conventions and a
+    Computational Extension through n = 13
+  authors:
+    - family-names: Corti
+      given-names: Carlo
+  year: 2026
+  doi: "10.5281/zenodo.xxxxxxxx"
+  url: "https://doi.org/10.5281/zenodo.xxxxxxxx"

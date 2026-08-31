@@ -1,0 +1,13 @@
+a092645_a092646
+.gcc-check
+.clang-check
+.asan
+.ubsan
+.tsan
+*.aux
+*.log
+*.out
+*.pdf
+__pycache__/
+run/
+
