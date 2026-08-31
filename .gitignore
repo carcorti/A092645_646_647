@@ -8,6 +8,6 @@ a092645_a092646
 *.log
 *.out
 *.pdf
+!paper/A092645-A092647.pdf
 __pycache__/
 run/
-

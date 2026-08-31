@@ -6,7 +6,7 @@ authors:
   - family-names: Corti
     given-names: Carlo
     email: carlo.corti@outlook.com
-version: "v1.0"
+version: "v1.0.1"
 date-released: 2026-08-31
 abstract: >-
   Reproducibility package for an exhaustive C17 computation of maximal runs
@@ -14,10 +14,10 @@ abstract: >-
   It extends OEIS A092645 and A092646 through n = 13 and derives A092647 by
   exact subtraction. The package includes frozen campaign manifests,
   checksums, complete b-files, independent Python and PARI/GP validators, and
-  the provisional manuscript source.
-repository-code: "https://github.com/carcorti/A092645-A092647"
-doi: "10.5281/zenodo.xxxxxxxx"
-url: "https://doi.org/10.5281/zenodo.xxxxxxxx"
+  the manuscript source and rendered PDF.
+repository-code: "https://github.com/carcorti/A092645_646_647"
+doi: "10.5281/zenodo.22194072"
+url: "https://doi.org/10.5281/zenodo.22194072"
 license: MIT
 keywords:
   - OEIS
@@ -39,5 +39,5 @@ preferred-citation:
     - family-names: Corti
       given-names: Carlo
   year: 2026
-  doi: "10.5281/zenodo.xxxxxxxx"
-  url: "https://doi.org/10.5281/zenodo.xxxxxxxx"
+  doi: "10.5281/zenodo.22194072"
+  url: "https://doi.org/10.5281/zenodo.22194072"

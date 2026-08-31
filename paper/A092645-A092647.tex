@@ -10,6 +10,12 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{xurl}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\hypersetup{
+  pdftitle={Maximal Four-Prime Runs Modulo 4: Boundary Conventions and a Computational Extension through n = 13},
+  pdfauthor={Carlo Corti},
+  pdfsubject={Computational extensions of OEIS A092645, A092646, and A092647},
+  pdfkeywords={OEIS, consecutive primes, residue classes, computational number theory}
+}
 
 \newtheorem{proposition}{Proposition}
 \newtheorem{computationalresult}{Computational Result}
@@ -126,9 +132,8 @@ specified nonconstant residue pattern of consecutive primes remains outside
 current methods in substantial generality \cite{Lau}.  Accordingly, all
 asymptotic statements below are explicitly identified as heuristics or as
 consequences of published conjectures.
-The planned reproducibility package associated with this work is listed as
-\cite{CortiPackage}; its prepublication status is specified in the Data
-availability section.
+The reproducibility package associated with this work is available from the
+repository and archive listed in \cite{CortiPackage}.
 
 \section{Definitions and cutoff conventions}
 
@@ -748,18 +753,14 @@ asymptotic claim.
 
 \section*{Data availability}
 
-A synchronized reproducibility package is planned for the project repository
-and Zenodo archive listed in the References.  The intended archive contains
+A synchronized reproducibility package is publicly available from the project
+repository and Zenodo archive listed in the References.  The archive contains
 the canonical C17 source and build recipe, the three complete OEIS b-files,
 the independent Python and PARI/GP validators, their validation record, and
 the target-$12$ and target-$13$ group manifests, aggregates, and companion
-checksum files.  At the time of this v3 manuscript these materials exist in
-the author's local project workspace but have not yet been published; no
-claim of current public accessibility is made.  The Zenodo identifier in the
-project reference is deliberately a placeholder and must be replaced after
-GitHub--Zenodo synchronization.  The author will then replace the exact draft
-sentinel \texttt{10.5281/zenodo.xxxxxxxx} with the assigned official locator.
-No software or data were uploaded as part of preparing this manuscript.
+checksum files, together with the manuscript source and rendered PDF.  The
+stable archive DOI and source repository are given in the project citation
+\cite{CortiPackage}.
 
 \section*{AI use disclosure}
 
@@ -796,7 +797,7 @@ claims do not rely on that check or on conversational assertions.
 
 \noindent\textbf{Manuscript.}
 Codex assisted with drafting, internal hardening, and integration of the
-review reports into the numbered manuscript versions.  The author retained
+review reports into the manuscript.  The author retained
 editorial control over the revisions and will approve the submitted text.
 Citations were checked
 against primary or official sources where accessible; the Shiu theorem is
@@ -882,10 +883,8 @@ J. London Math. Soc. (2) \textbf{61} (2000), 359--373,
 C. Corti,
 \emph{A092645--A092647: maximal four-prime runs modulo 4},
 GitHub repository and Zenodo archive (2026),
-\url{https://github.com/carcorti/A092645-A092647},
-\url{https://doi.org/10.5281/zenodo.xxxxxxxx}.
-The DOI is a prepublication placeholder to be replaced after
-GitHub--Zenodo synchronization.
+\url{https://github.com/carcorti/A092645_646_647},
+\url{https://doi.org/10.5281/zenodo.22194072}.
 
 \bibitem{primesieve}
 K. Walisch,

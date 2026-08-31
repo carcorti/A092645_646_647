@@ -22,9 +22,10 @@ exhaustive campaigns add these terms:
   target-12 baseline copy, and all SHA-256 sidecars.
 - `validation/`: public validation runner, package audit, independent
   validators, structured run telemetry, notes, and summary.
-- `paper/A092645-A092647_v3.tex`: provisional manuscript source. No PDF is
-  included.
-- `CITATION.cff`: citation metadata with the draft Zenodo DOI placeholder.
+- `paper/A092645-A092647.tex` and `paper/A092645-A092647.pdf`: final
+  manuscript source and rendered document.
+- `CITATION.cff`: citation metadata for release `v1.0.1` and the stable
+  Zenodo concept DOI.
 - `LICENSE`: MIT license matching the established repository model.
 - `SHA256SUMS`: complete checksum manifest for the publication tree, excluding
   the manifest itself.
@@ -124,18 +125,13 @@ manifests, checksum verification, and fail-closed aggregation.
 
 ## Citation
 
-Citation metadata are provided in `CITATION.cff`. The Zenodo DOI is currently
-the deliberate prepublication placeholder `10.5281/zenodo.xxxxxxxx` and must
-be replaced only after GitHub-Zenodo synchronization has assigned and verified
-the official DOI.
+Citation metadata are provided in `CITATION.cff`. The stable archive DOI is
+`https://doi.org/10.5281/zenodo.22194072`, and the source repository is
+`https://github.com/carcorti/A092645_646_647`.
 
-The accompanying provisional manuscript source is
-`paper/A092645-A092647_v3.tex`.
+The accompanying manuscript is provided as both
+`paper/A092645-A092647.tex` and `paper/A092645-A092647.pdf`.
 
 ## License
 
 This repository is distributed under the MIT License; see `LICENSE`.
-
-The Zenodo DOI in this raw package is deliberately a placeholder. It must be
-replaced everywhere only after the synchronized archive has assigned and
-verified the official DOI.

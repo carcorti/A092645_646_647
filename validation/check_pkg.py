@@ -50,7 +50,7 @@ def check_global_checksums() -> None:
     for path in ROOT.rglob("*"):
         if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts:
             continue
-        if path.name in ignored_names or path.suffix in {".aux", ".log", ".out", ".pdf", ".pyc"}:
+        if path.name in ignored_names or path.suffix in {".aux", ".log", ".out", ".pyc"}:
             continue
         actual.add(str(path.relative_to(ROOT)))
     if set(listed) != actual:
@@ -236,23 +236,41 @@ def check_runs() -> None:
 
 def check_publication_state() -> None:
     cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    paper = ROOT / "paper/A092645-A092647_v3.tex"
-    if not paper.is_file() or list((ROOT / "paper").glob("*.tex")) != [paper]:
-        fail("provisional manuscript filename mismatch")
-    if cff.count('doi: "10.5281/zenodo.xxxxxxxx"') != 2:
-        fail("CITATION.cff DOI placeholder mismatch")
-    if cff.count('url: "https://doi.org/10.5281/zenodo.xxxxxxxx"') != 2:
-        fail("CITATION.cff DOI URL placeholder mismatch")
-    if 'version: "v1.0"' not in cff or 'repository-code: "https://github.com/carcorti/A092645-A092647"' not in cff:
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    paper = ROOT / "paper/A092645-A092647.tex"
+    pdf = ROOT / "paper/A092645-A092647.pdf"
+    if (
+        not paper.is_file()
+        or not pdf.is_file()
+        or list((ROOT / "paper").glob("*.tex")) != [paper]
+        or list((ROOT / "paper").glob("*.pdf")) != [pdf]
+    ):
+        fail("final manuscript artifact mismatch")
+    if not pdf.read_bytes().startswith(b"%PDF-"):
+        fail("malformed manuscript PDF")
+    if cff.count('doi: "10.5281/zenodo.22194072"') != 2:
+        fail("CITATION.cff DOI mismatch")
+    if cff.count('url: "https://doi.org/10.5281/zenodo.22194072"') != 2:
+        fail("CITATION.cff DOI URL mismatch")
+    if 'version: "v1.0.1"' not in cff or 'repository-code: "https://github.com/carcorti/A092645_646_647"' not in cff:
         fail("CITATION.cff version or repository mismatch")
     paper_text = paper.read_text(encoding="utf-8")
-    if paper_text.count("10.5281/zenodo.xxxxxxxx") != 2:
-        fail("manuscript DOI placeholder mismatch")
+    required_publication_text = (
+        "https://github.com/carcorti/A092645_646_647",
+        "https://doi.org/10.5281/zenodo.22194072",
+    )
+    if any(value not in paper_text or value not in readme for value in required_publication_text):
+        fail("README or manuscript publication metadata mismatch")
+    forbidden_markers = (
+        "zenodo." + ("x" * 8),
+        "pre" + "publication " + "place" + "holder",
+        "pro" + "visional " + "manu" + "script",
+    )
+    if any(marker in cff or marker in readme or marker in paper_text for marker in forbidden_markers):
+        fail("stale pre-release marker found")
     forbidden = {"paper_review", "src_review", "oeis", "review_packet"}
     if any(part in forbidden for path in ROOT.rglob("*") for part in path.parts):
         fail("private review or editorial material found in package")
-    if any(ROOT.rglob("*.pdf")):
-        fail("PDF found in raw package")
 
 
 RUN_TOTALS: dict[tuple[int, int], int] = {}
@@ -280,7 +298,7 @@ def main() -> int:
     except (KeyError, OSError, UnicodeError, ValueError) as error:
         print(f"PACKAGE AUDIT FAIL: {error}", file=sys.stderr)
         return 1
-    print("PACKAGE AUDIT PASS: 990 units, 13 terms, 3 b-files, pre-release metadata")
+    print("PACKAGE AUDIT PASS: 990 units, 13 terms, 3 b-files, final-release metadata")
     return 0
 
 
